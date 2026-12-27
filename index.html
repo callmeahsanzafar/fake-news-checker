@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SachCheck — WhatsApp Forward Checker (Demo)</title>
+<meta name="description" content="Paste a WhatsApp forward in Urdu, English or Roman Urdu and see itemised red flags, a verification checklist and a polite reply to send back.">
+<style>
+:root{--ink:#172033;--muted:#64748b;--line:#e2e8f0;--accent:#0f766e;--warn:#b45309;--danger:#b91c1c;--soft:#f0fdfa;--radius:16px}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Nastaliq Urdu",Arial,sans-serif;background:linear-gradient(160deg,#042f2e 0,#134e4a 300px,#f1f5f9 301px);color:var(--ink);line-height:1.6}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 48px}
+header{color:#fff;padding:18px 4px 26px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.brand{display:flex;gap:14px;align-items:center}.logo{width:54px;height:54px;border-radius:14px;background:#14b8a6;display:grid;place-items:center;font-size:28px;flex:0 0 auto}
+h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.15}.tag{margin:4px 0 0;color:#ccfbf1}
+.badge{display:inline-block;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.06em;vertical-align:middle}
+.langbtn{background:#fff;border:0;border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 8px 24px rgba(15,23,42,.08);margin-bottom:16px}
+.card h2{margin:0 0 6px;font-size:20px}.hint{color:var(--muted);font-size:14px;margin:0 0 12px}
+textarea{width:100%;min-height:170px;border:1.5px solid var(--line);border-radius:12px;padding:14px;font:inherit;resize:vertical}
+textarea:focus,input:focus{outline:2px solid #14b8a6;border-color:transparent}
+input[type=text],input[type=password]{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer;font-size:15px;background:var(--accent);color:#fff}
+.btn.secondary{background:#e2e8f0;color:var(--ink)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
+.sample{text-align:start;background:var(--soft);border:1px solid #99f6e4;border-radius:12px;padding:12px;cursor:pointer;font:inherit;font-size:14px}
+.sample b{display:block;margin-bottom:4px}.sample span{color:var(--muted)}
+.notice{border-inline-start:5px solid #f59e0b;background:#fffbeb;padding:14px 16px;border-radius:10px;font-size:14px}
+.verdict{border-radius:12px;padding:16px;margin-bottom:14px;display:none}
+.verdict.show{display:block}.verdict.bad{background:#fef2f2;border:1px solid #fecaca}.verdict.mid{background:#fffbeb;border:1px solid #fde68a}.verdict.good{background:#f0fdf4;border:1px solid #bbf7d0}
+.verdict .big{font-size:24px;font-weight:800}.scorebar{height:14px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:10px 0 4px}
+.scorebar i{display:block;height:100%;width:0;border-radius:999px;transition:width .5s}
+.flag{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.flag:last-child{border-bottom:0}
+.flag .pts{flex:0 0 auto;font-weight:800;color:var(--danger);min-width:44px}.flag.ok .pts{color:var(--accent)}
+.flag small{color:var(--muted);display:block;word-break:break-word}
+ul,ol{margin:8px 0;padding-inline-start:22px}li{margin:5px 0}
+.replybox{background:#f8fafc;border:1px dashed #94a3b8;border-radius:12px;padding:14px;white-space:pre-wrap;font-size:15px}
+.small{font-size:13px;color:var(--muted)}footer{color:var(--muted);font-size:13px;text-align:center}
+details{margin-top:6px}summary{cursor:pointer;font-weight:700}
+[dir=rtl] body{font-family:"Noto Nastaliq Urdu",system-ui,sans-serif}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><div class="logo" aria-hidden="true">✓</div>
+    <div><h1>SachCheck <span class="badge">DEMO</span></h1>
+    <p class="tag" data-i18n="tagline">Check a WhatsApp forward before you share it — Urdu, English or Roman Urdu.</p></div>
+  </div>
+  <button class="langbtn" id="langBtn" type="button">اردو</button>
+</header>
+
+<div class="card notice" data-i18n="honest">
+  Honest limits: this demo looks for common red-flag patterns only. It cannot prove a message true or false, and a clean score does not mean a message is correct. Always verify important claims from a named, trustworthy source before sharing.
+</div>
+
+<section class="card">
+  <h2 data-i18n="pasteTitle">1. Paste the forward</h2>
+  <p class="hint" data-i18n="pasteHint">Paste the full message exactly as received. Nothing leaves your browser unless you add your own API key below.</p>
+  <textarea id="input" dir="auto" placeholder="Paste WhatsApp forward here… / یہاں فارورڈ پیغام چسپاں کریں…"></textarea>
+  <div class="row">
+    <button class="btn" id="checkBtn" type="button" data-i18n="check">Check this message</button>
+    <button class="btn secondary" id="clearBtn" type="button" data-i18n="clear">Clear</button>
+    <span class="small" id="charCount"></span>
+  </div>
+  <p class="hint" style="margin-top:16px" data-i18n="samplesLabel">Or try a labelled sample (made up for this demo):</p>
+  <div class="samples">
+    <button class="sample" type="button" data-sample="0"><b data-i18n="sample1t">Sample 1 — miracle cure</b><span data-i18n="sample1d">Roman Urdu health forward</span></button>
+    <button class="sample" type="button" data-sample="1"><b data-i18n="sample2t">Sample 2 — money / prize</b><span data-i18n="sample2d">English + urgency</span></button>
+    <button class="sample" type="button" data-sample="2"><b data-i18n="sample3t">Sample 3 — sourced notice</b><span data-i18n="sample3d">Calm, named source</span></button>
+  </div>
+</section>
+
+<section class="card" id="resultCard" hidden>
+  <h2 data-i18n="resultTitle">2. Result</h2>
+  <div class="verdict" id="verdictBox">
+    <div class="big" id="verdictText"></div>
+    <div class="scorebar"><i id="scoreFill"></i></div>
+    <div class="small" id="scoreText"></div>
+  </div>
+  <h3 data-i18n="reasonsTitle">Why — itemised checks</h3>
+  <div id="flags"></div>
+</section>
+
+<section class="card" id="verifyCard" hidden>
+  <h2 data-i18n="verifyTitle">3. How to verify before sharing</h2>
+  <ol id="checklist"></ol>
+  <h3 data-i18n="replyTitle">Polite reply to send back in the group</h3>
+  <div class="replybox" id="replyBox" dir="auto"></div>
+  <div class="row"><button class="btn secondary" id="copyBtn" type="button" data-i18n="copy">Copy reply</button>
+  <span class="small" id="copyStatus"></span></div>
+</section>
+
+<section class="card">
+  <details>
+    <summary data-i18n="llmTitle">Optional: use your own language-model API key</summary>
+    <p class="hint" data-i18n="llmHint">Optional and off by default. If you paste an OpenAI-compatible API key, the message is sent to that provider for a second opinion. Without a key, the offline checks above work fully. Your key is kept only in this page's memory — never stored or sent anywhere else.</p>
+    <label class="small" data-i18n="llmEndpoint">API endpoint (OpenAI-compatible chat completions)</label>
+    <input type="text" id="llmEndpoint" value="https://api.openai.com/v1/chat/completions">
+    <label class="small" data-i18n="llmModel">Model</label>
+    <input type="text" id="llmModel" value="gpt-4o-mini">
+    <label class="small" data-i18n="llmKey">Your API key</label>
+    <input type="password" id="llmKey" autocomplete="off" placeholder="sk-…">
+    <div class="row"><button class="btn secondary" id="llmBtn" type="button" data-i18n="llmAsk">Ask model for a second opinion</button></div>
+    <div class="replybox" id="llmOut" hidden style="margin-top:12px"></div>
+  </details>
+</section>
+
+<footer>SachCheck · Demo project by Muhammad Ahsan Zafar · Check before you share.</footer>
+</div>
+
+<script>
+"use strict";
+var I18N={
+en:{tagline:"Check a WhatsApp forward before you share it — Urdu, English or Roman Urdu.",
+honest:"Honest limits: this demo looks for common red-flag patterns only. It cannot prove a message true or false, and a clean score does not mean a message is correct. Always verify important claims from a named, trustworthy source before sharing.",
+pasteTitle:"1. Paste the forward",pasteHint:"Paste the full message exactly as received. Nothing leaves your browser unless you add your own API key below.",
+check:"Check this message",clear:"Clear",samplesLabel:"Or try a labelled sample (made up for this demo):",
+sample1t:"Sample 1 — miracle cure",sample1d:"Roman Urdu health forward",sample2t:"Sample 2 — money / prize",sample2d:"English + urgency",
+sample3t:"Sample 3 — sourced notice",sample3d:"Calm, named source",resultTitle:"2. Result",reasonsTitle:"Why — itemised checks",
+verifyTitle:"3. How to verify before sharing",replyTitle:"Polite reply to send back in the group",copy:"Copy reply",copied:"Copied ✓",
+llmTitle:"Optional: use your own language-model API key",
+llmHint:"Optional and off by default. If you paste an OpenAI-compatible API key, the message is sent to that provider for a second opinion. Without a key, the offline checks above work fully. Your key is kept only in this page's memory — never stored or sent anywhere else.",
+llmEndpoint:"API endpoint (OpenAI-compatible chat completions)",llmModel:"Model",llmKey:"Your API key",
+llmAsk:"Ask model for a second opinion",chars:"characters",
+verdictBad:"Likely misleading — do not share yet",verdictMid:"Needs verification before sharing",verdictGood:"No obvious red flags — still verify important claims",
+scoreLabel:"Red-flag score",empty:"Please paste a message first (or try a sample).",
+noKey:"Add your API key first, or just use the offline checks above — they need no key.",
+llmWorking:"Asking the model…",llmFail:"The model request failed (network, key, or provider). The offline result above still stands.",
+checklist:["Search the exact headline or a key sentence in a search engine — old forwards resurface for years.",
+"Look for the original source: a named newspaper, official department, hospital or university page — not “a doctor said”.",
+"Check the date inside the message and whether photos/video match that date and place (reverse image search).",
+"Cross-check on two independent, known outlets. If only forwards mention it, treat it as unverified.",
+"For health/money claims, ask a doctor or the relevant bank/department directly before acting or sharing.",
+"If you cannot verify it, do not forward it — “just in case” forwards are how rumours spread."],
+replyBad:"Assalam-o-Alaikum, I checked this forward before sharing. It has several red flags (no named source / urgent “share now” pressure / exaggerated claims), and I could not verify it from a trustworthy source. Please do not forward it further until it is confirmed from an official source. JazakAllah.",
+replyMid:"Assalam-o-Alaikum, this message may or may not be correct — I could not verify it from a named, trustworthy source yet. Let us confirm it from an official source before forwarding, so we do not spread anything wrong. JazakAllah.",
+replyGood:"Assalam-o-Alaikum, I looked at this message and it names its source without the usual pressure tactics. Still, for anything important, let us confirm from the original source before forwarding. JazakAllah."},
+ur:{tagline:"شیئر کرنے سے پہلے واٹس ایپ فارورڈ جانچیں — اردو، انگریزی یا رومن اردو۔",
+honest:"واضح حد: یہ ڈیمو صرف عام خطرے کی علامات دیکھتا ہے۔ یہ کسی پیغام کو سچ یا جھوٹ ثابت نہیں کر سکتا، اور صاف اسکور کا مطلب یہ نہیں کہ پیغام درست ہے۔ اہم دعوے ہمیشہ نامزد، قابلِ اعتماد ذریعے سے تصدیق کریں۔",
+pasteTitle:"۱۔ فارورڈ پیغام چسپاں کریں",pasteHint:"پیغام جیسا موصول ہوا ویسا ہی چسپاں کریں۔ جب تک آپ اپنی API کلید نہ دیں، کچھ بھی براؤزر سے باہر نہیں جاتا۔",
+check:"یہ پیغام جانچیں",clear:"صاف کریں",samplesLabel:"یا نامزد نمونہ آزمائیں (اس ڈیمو کے لیے بنایا گیا):",
+sample1t:"نمونہ ۱ — معجزاتی علاج",sample1d:"رومن اردو صحت فارورڈ",sample2t:"نمونہ ۲ — پیسہ / انعام",sample2d:"انگریزی + جلدی کا دباؤ",
+sample3t:"نمونہ ۳ — ذریعے والا نوٹس",sample3d:"پرسکون، نامزد ذریعہ",resultTitle:"۲۔ نتیجہ",reasonsTitle:"وجوہات — تفصیلی جانچ",
+verifyTitle:"۳۔ شیئر کرنے سے پہلے تصدیق کیسے کریں",replyTitle:"گروپ میں بھیجنے کے لیے شائستہ جواب",copy:"جواب نقل کریں",copied:"نقل ہو گیا ✓",
+llmTitle:"اختیاری: اپنی لینگویج ماڈل API کلید استعمال کریں",
+llmHint:"اختیاری ہے اور بطورِ ڈیفالٹ بند ہے۔ اگر آپ OpenAI سے مطابقت رکھنے والی API کلید دیں تو پیغام دوسری رائے کے لیے اس فراہم کنندہ کو بھیجا جائے گا۔ کلید کے بغیر اوپر کی آف لائن جانچ مکمل کام کرتی ہے۔ کلید صرف اس صفحے کی یادداشت میں رہتی ہے۔",
+llmEndpoint:"API اینڈ پوائنٹ (OpenAI مطابق چیٹ)",llmModel:"ماڈل",llmKey:"آپ کی API کلید",
+llmAsk:"ماڈل سے دوسری رائے لیں",chars:"حروف",
+verdictBad:"ممکنہ طور پر گمراہ کن — ابھی شیئر نہ کریں",verdictMid:"شیئر کرنے سے پہلے تصدیق ضروری ہے",verdictGood:"واضح خطرے کی علامات نہیں — پھر بھی اہم دعوے تصدیق کریں",
+scoreLabel:"خطرے کی علامات کا اسکور",empty:"پہلے پیغام چسپاں کریں (یا نمونہ آزمائیں)۔",
+noKey:"پہلے اپنی API کلید دیں، یا اوپر کی آف لائن جانچ استعمال کریں — اسے کلید نہیں چاہیے۔",
+llmWorking:"ماڈل سے پوچھا جا رہا ہے…",llmFail:"ماڈل کی درخواست ناکام ہوئی (نیٹ ورک، کلید یا فراہم کنندہ)۔ اوپر کا آف لائن نتیجہ برقرار ہے۔",
+checklist:["سرخی یا اہم جملہ سرچ انجن میں تلاش کریں — پرانے فارورڈ برسوں بعد دوبارہ آتے ہیں۔",
+"اصل ذریعہ دیکھیں: نامزد اخبار، سرکاری محکمہ، اسپتال یا یونیورسٹی — نہ کہ ”ایک ڈاکٹر نے کہا“۔",
+"پیغام کے اندر کی تاریخ اور تصاویر/ویڈیو کا اس تاریخ و جگہ سے تعلق جانچیں۔",
+"دو آزاد، معروف ذرائع سے تصدیق کریں۔ صرف فارورڈز میں ہو تو غیر مصدقہ سمجھیں۔",
+"صحت/پیسے کے دعووں پر عمل یا شیئر سے پہلے ڈاکٹر یا متعلقہ بینک/محکمے سے براہِ راست پوچھیں۔",
+"تصدیق نہ ہو تو فارورڈ نہ کریں — ”احتیاطاً“ فارورڈ ہی افواہ پھیلاتے ہیں۔"],
+replyBad:"السلام علیکم، میں نے شیئر کرنے سے پہلے یہ فارورڈ جانچا۔ اس میں کئی خطرے کی علامات ہیں (نامزد ذریعہ نہیں / ”ابھی شیئر کریں“ کا دباؤ / بڑھا چڑھا کر دعوے) اور قابلِ اعتماد ذریعے سے تصدیق نہیں ہو سکی۔ براہِ کرم سرکاری ذریعے سے تصدیق تک اسے آگے نہ بھیجیں۔ جزاک اللہ۔",
+replyMid:"السلام علیکم، یہ پیغام درست بھی ہو سکتا ہے اور نہیں بھی — ابھی نامزد، قابلِ اعتماد ذریعے سے تصدیق نہیں ہو سکی۔ آگے بھیجنے سے پہلے سرکاری ذریعے سے تصدیق کر لیں تاکہ کوئی غلط بات نہ پھیلے۔ جزاک اللہ۔",
+replyGood:"السلام علیکم، میں نے یہ پیغام دیکھا، اس میں ذریعہ نامزد ہے اور دباؤ والی زبان نہیں۔ پھر بھی اہم بات اصل ذریعے سے تصدیق کر کے آگے بھیجیں۔ جزاک اللہ۔"}
+};
+var lang="en",lastResult=null;
+function t(k){return I18N[lang][k]||k;}
+function applyLang(){
+  document.documentElement.lang=lang;document.documentElement.dir=(lang==="ur"?"rtl":"ltr");
+  document.getElementById("langBtn").textContent=(lang==="ur"?"English":"اردو");
+  document.querySelectorAll("[data-i18n]").forEach(function(n){var k=n.getAttribute("data-i18n");if(I18N[lang][k])n.textContent=I18N[lang][k];});
+  updateCount();if(lastResult)render(lastResult);
+}
+document.getElementById("langBtn").addEventListener("click",function(){lang=(lang==="en"?"ur":"en");applyLang();});
+
+var SAMPLES=[
+"[SAMPLE] 🚨🚨 BREAKING!!! Foran share karein!!! Ek mashhoor doctor ne kaha hai ke sirf garam pani mein nimbu mila kar peene se cancer, sugar aur tamam bimariyan 100% khatam ho jati hain!!! Dawaiyan band kar dein, ye nuskha har ghar tak pohnchayein, delete hone se pehle share karein!!! 🙏🙏🙏",
+"[SAMPLE] CONGRATULATIONS!!! You have WON Rs 500,000 in a lucky draw!!! Send your CNIC and bank details NOW to claim. Offer expires TODAY, share before delete, only first 100 people!!! WhatsApp is giving free money to everyone who forwards this to 10 groups!!!",
+"[SAMPLE] According to a notice published by the District Health Office, Bahawalpur on 20 December 2026, free vaccination camps will be held at Civil Hospital on 28–29 December, 9am–2pm. Details and the official notice are available on the department website. Please confirm timings there before travelling."
+];
+
+/* --- Heuristic dictionaries (English / Roman Urdu / Urdu script) --- */
+var SENSATIONAL=["breaking","shocking","unbelievable","miracle","secret","exposed","banned","they don't want you to know",
+"foran","hairan kun","hairankun","dhamaka","sansani","raaz","chupa","bari khabar","taaza tareen",
+"بریکنگ","حیران کن","معجزہ","راز","دھماکہ","سنسی خیز","بڑی خبر","فوراً","فورا"];
+var URGENCY=["share before delete","share now","forward to","forward this","send to 10","send to ten","foran share","jaldi share",
+"delete hone se pehle","aage bhejein","aagay bhejein","har group","sab ko bhejein","expires today","only today","last chance","act now",
+"فوراً شیئر","شیئر کریں","آگے بھیجیں","ڈیلیٹ ہونے سے پہلے","ہر گروپ"];
+var MIRACLE=["100%","guaranteed","cure","cures","khatam ho jati","khatam ho jata","shifa","ilaaj","ilaj","nuskha","dawaiyan band","dawa band",
+"cancer","sugar khatam","weight loss","garam pani","nimbu","علاج","شفا","نسخہ","سو فیصد","کینسر"];
+var MONEY=["won","winner","prize","lucky draw","free money","cash prize","inaam","inam jeet","muft paisay","muft paise","bank details","cnic bhejein",
+"send your cnic","otp","انعام","مفت پیسے","لکی ڈرا"];
+var UNNAMED=["a doctor said","doctors say","experts say","scientists say","sources say","ek doctor ne kaha","doctor ne kaha","mahireen kehte",
+"research ke mutabiq","studies show","they say","کہتے ہیں","ڈاکٹر نے کہا","ماہرین"];
+var SOURCE_HINTS=["according to","published by","official notice","press release","website","http","www.","dawn","geo news","ary news","bbc",
+"express tribune","the news","department","ministry","university","hospital notice","کے مطابق","سرکاری","وزارت","محکمہ"];
+
+function findHits(text,list){var low=text.toLowerCase(),hits=[];
+  list.forEach(function(w){if(low.indexOf(w.toLowerCase())!==-1)hits.push(w);});return hits;}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+var FLAG_TEXT={
+sensational:{en:"Sensational / exaggerated language",ur:"سنسی خیز / مبالغہ آمیز زبان"},
+urgency:{en:"Urgency & “share now” pressure",ur:"جلدی اور ”ابھی شیئر کریں“ کا دباؤ"},
+caps:{en:"Excessive ALL-CAPS shouting",ur:"حد سے زیادہ بڑے حروف (چیخنا)"},
+punct:{en:"Excessive punctuation (!!! ???)",ur:"حد سے زیادہ اوقاف (!!! ؟؟؟)"},
+emoji:{en:"Heavy emoji / alarm symbols",ur:"بہت زیادہ ایموجی / خطرے کے نشانات"},
+nosource:{en:"No named source or link",ur:"نامزد ذریعہ یا لنک موجود نہیں"},
+source:{en:"Names a source / link (good sign)",ur:"ذریعہ یا لنک نامزد ہے (اچھی علامت)"},
+miracle:{en:"Miracle-cure / absolute health claim",ur:"معجزاتی علاج / مطلق صحت کا دعویٰ"},
+money:{en:"Money / prize / personal-details claim",ur:"پیسے / انعام / ذاتی تفصیل کا دعویٰ"},
+unnamed:{en:"Unnamed authority (“a doctor said…”)",ur:"بے نام اتھارٹی (”ڈاکٹر نے کہا…“) "},
+olddate:{en:"Mentions an old date — may be a recycled forward",ur:"پرانی تاریخ کا ذکر — پرانا فارورڈ دوبارہ ہو سکتا ہے"},
+shortclaim:{en:"Very short claim with no detail to verify",ur:"بہت مختصر دعویٰ، تصدیق کی تفصیل نہیں"}
+};
+
+function analyse(text){
+  var flags=[],score=0;
+  function add(key,pts,evidence){flags.push({key:key,pts:pts,evidence:evidence||""});score+=pts;}
+  var hits;
+  hits=findHits(text,SENSATIONAL); if(hits.length)add("sensational",Math.min(18,6+hits.length*4),hits.join(", "));
+  hits=findHits(text,URGENCY); if(hits.length)add("urgency",Math.min(22,10+hits.length*5),hits.join(", "));
+  var letters=text.replace(/[^A-Za-z]/g,""),caps=text.replace(/[^A-Z]/g,"");
+  if(letters.length>40&&caps.length/letters.length>0.35)add("caps",12,Math.round(caps.length/letters.length*100)+"% CAPS");
+  var punct=(text.match(/[!?؟]{2,}/g)||[]).length;
+  if(punct>=2)add("punct",Math.min(12,punct*3),punct+" × !!!/???");
+  var emoji=(text.match(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu)||[]).length;
+  if(emoji>=4)add("emoji",Math.min(10,emoji*2),emoji+" emoji");
+  var src=findHits(text,SOURCE_HINTS);
+  if(src.length)add("source",-10,src.join(", ")); else add("nosource",16,"");
+  hits=findHits(text,MIRACLE); if(hits.length>=2)add("miracle",Math.min(22,8+hits.length*4),hits.join(", "));
+  hits=findHits(text,MONEY); if(hits.length)add("money",Math.min(22,10+hits.length*5),hits.join(", "));
+  hits=findHits(text,UNNAMED); if(hits.length)add("unnamed",12,hits.join(", "));
+  var years=text.match(/\b(19\d{2}|20[0-2]\d)\b/g);
+  if(years){var nowY=new Date().getFullYear(),old=years.filter(function(y){return nowY-parseInt(y,10)>=2;});
+    if(old.length)add("olddate",10,old.join(", "));}
+  if(text.trim().length<60)add("shortclaim",8,text.trim().length+" chars");
+  score=Math.max(0,Math.min(100,score));
+  var level=score>=45?"bad":(score>=20?"mid":"good");
+  return{score:score,level:level,flags:flags};
+}
+function render(r){
+  document.getElementById("resultCard").hidden=false;
+  document.getElementById("verifyCard").hidden=false;
+  var box=document.getElementById("verdictBox");box.className="verdict show "+r.level;
+  document.getElementById("verdictText").textContent=
+    r.level==="bad"?t("verdictBad"):(r.level==="mid"?t("verdictMid"):t("verdictGood"));
+  var fill=document.getElementById("scoreFill");fill.style.width=r.score+"%";
+  fill.style.background=r.level==="bad"?"#dc2626":(r.level==="mid"?"#d97706":"#16a34a");
+  document.getElementById("scoreText").textContent=t("scoreLabel")+": "+r.score+" / 100";
+  document.getElementById("flags").innerHTML=r.flags.map(function(f){
+    return '<div class="flag'+(f.pts<0?" ok":"")+'"><div class="pts">'+(f.pts>0?"+":"")+f.pts+'</div><div>'+
+      esc(FLAG_TEXT[f.key][lang])+(f.evidence?'<small>'+esc(f.evidence)+'</small>':"")+"</div></div>";
+  }).join("");
+  document.getElementById("checklist").innerHTML=I18N[lang].checklist.map(function(c){return "<li>"+esc(c)+"</li>";}).join("");
+  document.getElementById("replyBox").textContent=
+    r.level==="bad"?t("replyBad"):(r.level==="mid"?t("replyMid"):t("replyGood"));
+  document.getElementById("copyStatus").textContent="";
+}
+function runCheck(){
+  var text=document.getElementById("input").value;
+  if(!text.trim()){alert(t("empty"));return;}
+  lastResult=analyse(text);render(lastResult);
+  document.getElementById("resultCard").scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.getElementById("checkBtn").addEventListener("click",runCheck);
+document.getElementById("clearBtn").addEventListener("click",function(){
+  document.getElementById("input").value="";lastResult=null;
+  document.getElementById("resultCard").hidden=true;document.getElementById("verifyCard").hidden=true;updateCount();});
+document.querySelectorAll("[data-sample]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    document.getElementById("input").value=SAMPLES[parseInt(btn.getAttribute("data-sample"),10)];
+    updateCount();runCheck();});
+});
+function updateCount(){var v=document.getElementById("input").value;
+  document.getElementById("charCount").textContent=v.length?v.length+" "+t("chars"):"";}
+document.getElementById("input").addEventListener("input",updateCount);
+document.getElementById("copyBtn").addEventListener("click",function(){
+  var txt=document.getElementById("replyBox").textContent;
+  function done(){document.getElementById("copyStatus").textContent=t("copied");}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(function(){fallback();});}
+  else fallback();
+  function fallback(){var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");done();}catch(e){}document.body.removeChild(ta);}
+});
+document.getElementById("llmBtn").addEventListener("click",function(){
+  var key=document.getElementById("llmKey").value.trim(),out=document.getElementById("llmOut");
+  var text=document.getElementById("input").value.trim();
+  out.hidden=false;
+  if(!text){out.textContent=t("empty");return;}
+  if(!key){out.textContent=t("noKey");return;}
+  out.textContent=t("llmWorking");
+  var endpoint=document.getElementById("llmEndpoint").value.trim();
+  var model=document.getElementById("llmModel").value.trim()||"gpt-4o-mini";
+  fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+    body:JSON.stringify({model:model,messages:[
+      {role:"system",content:"You assess WhatsApp forwards for misinformation red flags. Reply in the same language as the user interface hint. Be brief: verdict, main red flags, how to verify. Never claim certainty."},
+      {role:"user",content:"Interface language: "+lang+"\nMessage:\n"+text}]})})
+  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+  .then(function(j){var msg=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+    out.textContent=msg||t("llmFail");})
+  .catch(function(){out.textContent=t("llmFail");});
+});
+applyLang();
+</script>
+</body>
+</html>
